@@ -1,0 +1,1159 @@
+<!--
+  IMPORTANT: DO NOT MODIFY THIS FILE UNLESS YOU ARE FULLY AWARE OF THE CONSEQUENCES.
+  This file is in a protected state after user review and approval.
+  Any further changes may break the intended layout and logic.
+  Please consult the project owner before making edits.
+  NOTE FOR USERS: When printing, enable 'Background graphics' in the print dialog's 'More options' to ensure all underlines and design elements appear correctly.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Travel Order Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #2c3e50;
+            font-size: 14px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        #form-section {
+            max-width: 900px;
+            margin: 0 auto 30px;
+            padding: 40px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e8f5e8;
+        }
+
+        #form-section h2 {
+            color: #2d5016;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin: 0 0 40px 0;
+            padding: 20px 0;
+            border-bottom: 3px solid #d4af37;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
+            border-radius: 8px;
+        }
+
+        #form-section h3 {
+            color: #2d5016;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 35px 0 20px 0;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+            border-left: 4px solid #d4af37;
+            border-radius: 6px;
+        }
+
+        #form-section label {
+            display: block;
+            margin: 0 0 20px 0;
+            font-weight: 600;
+            color: #2d5016;
+            font-size: 14px;
+        }
+
+        #form-section input,
+        #form-section select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8f5e8;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #ffffff;
+            color: #2c3e50;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            margin-top: 6px;
+        }
+
+        #form-section input:focus,
+        #form-section select:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        #form-section input[readonly] {
+            background: #f8f9fa;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .travel-details-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            background: #f8f9fa;
+            border: 2px solid #e8f5e8;
+            border-radius: 8px;
+        }
+
+        .employee-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .employee-row input {
+            margin-top: 0;
+        }
+        #additional-employees-section {
+            margin-top: 15px;
+        }
+
+        #additional-employees-section > div {
+            padding: 20px;
+            margin: 15px 0;
+            background: #f0f8f0;
+            border: 1px solid #d4edda;
+            border-radius: 6px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c59 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #1e3a0f 0%, #3d6b4a 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(45, 80, 22, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #add-employee-btn,
+        #add-travel-row-btn {
+            margin-top: 15px;
+            background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+            color: #2d5016;
+        }
+
+        #add-employee-btn:hover,
+        #add-travel-row-btn:hover {
+            background: linear-gradient(135deg, #b8941f 0%, #d4af37 100%);
+        }
+
+        input[type="checkbox"] {
+            width: 18px !important;
+            height: 18px;
+            accent-color: #d4af37;
+        }
+
+        .select2-container {
+            margin-top: 6px;
+        }
+
+        .select2-container--default .select2-selection--single {
+            height: 46px;
+            border: 2px solid #e8f5e8;
+            border-radius: 6px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 42px;
+            padding-left: 16px;
+            color: #2c3e50;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 42px;
+            right: 16px;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .select2-selection__clear {
+            background: #dc3545 !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 50% !important;
+            width: 20px !important;
+            height: 20px !important;
+            padding: 0 !important;
+            font-size: 12px !important;
+            line-height: 18px !important;
+            text-align: center !important;
+            position: absolute !important;
+            right: 30px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+        }
+
+        #span-name {
+            white-space: nowrap;
+        }
+
+        .select2-selection__clear:hover {
+            background: #c82333 !important;
+        }
+
+        #print-button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+
+        #document {
+            width: 8.5in;
+            min-height: 13in;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            padding: 0.5in 0.75in;
+            box-sizing: border-box;
+        }
+
+        /* Document styles */
+        .header-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+            font-size: 10.5pt;
+        }
+
+        .logos {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .logos img {
+            height: 70px;
+        }
+
+        .header-text {
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .title {
+            text-align: center;
+            margin: 0px 0 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        .no-border td,
+        .no-border th {
+            border: none;
+            padding: 0px 4px;
+            vertical-align: top;
+        }
+
+        .no-border .blank {
+        }
+
+        .label {
+            width: 1%;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        .label-small {
+            width: 1%;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        .colon {
+            width: 2%;
+        }
+
+        .blank {
+            width: 99%;
+            min-height: 18px;
+            line-height: 18px;
+            background-image: linear-gradient(to right, #000 0%, #000 100%);
+            background-size: 100% 1px;
+            background-position: 0 17px;
+            background-repeat: no-repeat;
+        }
+
+        .blank.multi-line {
+            background-image: 
+                linear-gradient(to right, #000 0%, #000 100%),
+                linear-gradient(to right, #000 0%, #000 100%),
+                linear-gradient(to right, #000 0%, #000 100%),
+                linear-gradient(to right, #000 0%, #000 100%);
+            background-position: 0 17px, 0 35px, 0 53px, 0 71px;
+            background-size: 100% 1px;
+            background-repeat: no-repeat;
+        }
+
+        .blank-small {
+            width: 99%;
+            min-height: 18px;
+            line-height: 18px;
+            background-image: linear-gradient(to right, #000 0%, #000 100%);
+            background-size: 100% 1px;
+            background-position: 0 17px;
+            background-repeat: no-repeat;
+        }
+
+        .blank-small.multi-line {
+            background-image: 
+                linear-gradient(to right, #000 0%, #000 100%),
+                linear-gradient(to right, #000 0%, #000 100%),
+                linear-gradient(to right, #000 0%, #000 100%),
+                linear-gradient(to right, #000 0%, #000 100%);
+            background-position: 0 17px, 0 35px, 0 53px, 0 71px;
+            background-size: 100% 1px;
+            background-repeat: no-repeat;
+        }
+
+        .no-border .blank-small {
+        }
+
+        .activity-table {
+            font-size: 9pt;
+        }
+
+        .activity-table th,
+        .activity-table td {
+            border: 1px solid #000;
+            padding: 6px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .activity-row {
+            height: 100px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .activity-row td {
+            height: 100px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            vertical-align: top;
+        }
+
+        .activity-row td:nth-child(3),
+        .activity-row td:nth-child(4),
+        .activity-row td:nth-child(5) {
+            text-align: justify;
+        }
+
+        .section {
+            margin-top: 10px;
+        }
+
+        .line {
+            margin-bottom: 0px;
+        }
+
+        .approval-table td {
+            padding-top: 10px;
+            vertical-align: top;
+            white-space: nowrap;
+        }
+
+        .approval-table td:first-child {
+            width: 65%;
+        }
+
+        .approval-table td:last-child {
+            width: 35%;
+        }
+
+        .signature {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .position {
+            font-weight: normal;
+        }
+
+        .approved-wrapper {
+            margin-top: 0;
+            display: table;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .approved-wrapper.centered {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .approved-wrapper.centered .approved {
+            width: 35%;
+        }
+
+        .approved {
+            width: 35%;
+            text-align: left;
+            padding-top: 10px;
+            vertical-align: top;
+        }
+
+        input[type="text"] {
+            /* text-transform: uppercase; */
+        }
+
+        @media print {
+            body {
+                background: none;
+                margin: 0;
+            }
+            #form-section {
+                display: none;
+            }
+            #print-button {
+                display: none;
+            }
+            #document {
+                width: 100%;
+                min-height: auto;
+                box-shadow: none;
+                background: none;
+                margin: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="form-section">
+        <h2>Travel Order Form</h2>
+
+        <h3>Employee Information</h3>
+        <div id="employee-list">
+            <div class="employee-row">
+                <input type="text" class="employee-input" name="employee[]" placeholder="Employee Name">
+                <input type="text" class="position-input" name="position[]" placeholder="Position">
+                <input type="text" class="division-input" name="division[]" placeholder="Division/Unit">
+                <button type="button" class="remove-employee-row" style="display:none;">Remove</button>
+            </div>
+        </div>
+        <button type="button" id="add-employee-row" style="margin-top: 10px; padding: 8px 12px;">+ Add Employee Row</button>
+        <label>Official Station: <input type="text" id="input-station"></label>
+        <label>Salary: <input type="text" id="input-salary"></label>
+        <label>Date Filed: <input type="date" id="input-date-filed" readonly></label>
+
+        <h3>Travel Details</h3>
+        <div id="travel-details-rows">
+            <div class="travel-details-row">
+                <label>Departure Date: <input type="date" class="input-dep-date"></label>
+                <label>Return Date: <input type="date" class="input-ret-date"></label>
+                <label>Destination: <input type="text" class="input-dest"></label>
+                <label>Activity / Purpose: <input type="text" class="input-purpose"></label>
+                <label>Expected Outputs: <input type="text" class="input-outputs"></label>
+                <label>Report To / Contacted: <input type="text" class="input-report-to"></label>
+            </div>
+        </div>
+        <button type="button" id="add-travel-row-btn" style="margin-top:10px;">+ Add Another Travel Detail Row</button>
+
+        <h3>Other Details</h3>
+        <label>Means of Transportation: <input type="text" id="input-trans"></label>
+        <label>Per Diem / Expenses Charged to: <input type="text" id="input-per-diem"></label>
+        <label>Remarks / Special Instructions: <input type="text" id="input-remarks"></label>
+        <label>Appropriation: <input type="text" id="input-approp"></label>
+
+        <h3>Signatories</h3>
+        <label>Noted By (Name): <input type="text" id="input-noted-name"></label>
+        <label>Noted By Position Line 1: <input type="text" id="input-noted-pos1"></label>
+        <label>Noted By Position Line 2: <input type="text" id="input-noted-pos2"></label>
+        <label>Recommending Approval (Name): <input type="text" id="input-rec-name"></label>
+        <label>Recommending Approval Position Line 1: <input type="text" id="input-rec-pos1"></label>
+        <label>Recommending Approval Position Line 2: <input type="text" id="input-rec-pos2"></label>
+            <div style="margin: 12px 0 0 0;">
+                <label style="display: flex; align-items: center; gap: 8px; font-weight: bold;">
+                    <input type="checkbox" id="toggle-authority-travel" style="width: 18px; height: 18px;"> Authority to Travel
+                </label>
+            </div>
+    </div>
+
+    <button id="print-button" onclick="window.print()">Print Travel Order</button>
+
+    <div id="document">
+        <!-- HEADER -->
+        <div class="header-wrapper">
+            <div class="logos">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b1/Bagong_Pilipinas_logo.png" alt="BP Logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Logo_of_the_Department_of_Agriculture_of_the_Philippines.jpg" alt="DA Logo">
+            </div>
+
+            <div class="header-text">
+                Republic of the Philippines<br>
+                <span class="bold">DEPARTMENT OF AGRICULTURE</span><br>
+                <span class="bold">REGIONAL FIELD OFFICE – NEGROS ISLAND REGION</span><br>
+                LBP Annex Bldg., Gatuslao St. Brgy 9, Bacolod City<br>
+                nir@mail.da.gov.ph | (034) 468-5355
+            </div>
+        </div>
+
+        <!-- TITLE -->
+        <div class="title">
+            TRAVEL ORDER No.: <span id="span-to-num" style="font-weight: bold;"></span>
+        </div>
+
+        <!-- EMPLOYEE INFORMATION -->
+        <table class="no-border" style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="width: 64%; vertical-align: top;">
+                    <table class="no-border" style="width: 100%;">
+                        <tr>
+                            <td class="label">NAME</td>
+                            <td class="colon">:</td>
+                            <td class="blank"><span id="span-name" style="text-transform: uppercase; font-weight: bold;"></span></td>
+                        </tr>
+                        <tr id="position-row">
+                            <td class="label">POSITION</td>
+                            <td class="colon">:</td>
+                            <td class="blank"><span id="span-position" style="text-transform: uppercase; font-weight: bold;"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="label">OFFICIAL STATION</td>
+                            <td class="colon">:</td>
+                            <td class="blank"><span id="span-station" style="text-transform: uppercase; font-weight: bold;"></span></td>
+                        </tr>
+                    </table>
+                </td>
+                <td style="width: 36%; vertical-align: top;">
+                    <table class="no-border" style="width: 100%;">
+                        <tr>
+                            <td class="label-small">DATE FILED</td>
+                            <td class="colon">:</td>
+                            <td class="blank-small"><span id="span-date-filed" style="text-transform: uppercase; font-weight: bold;"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="label-small">DIVISION</td>
+                            <td class="colon">:</td>
+                            <td class="blank-small"><span id="span-division" style="text-transform: uppercase; font-weight: bold;"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="label-small">SALARY</td>
+                            <td class="colon">:</td>
+                            <td class="blank-small"><span id="span-salary" style="text-transform: uppercase; font-weight: bold;"></span></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ACTIVITY DETAILS -->
+        <table class="activity-table" id="activity-table">
+            <thead>
+                <tr>
+                    <th colspan="2">INCLUSIVE DATE</th>
+                    <th rowspan="2">DESTINATION</th>
+                    <th rowspan="2">ACTIVITY / PURPOSE</th>
+                    <th rowspan="2">EXPECTED OUTPUTS</th>
+                    <th rowspan="2">REPORT TO /<br>TO BE CONTACTED</th>
+                </tr>
+                <tr>
+                    <td><strong>Departure Date</strong></td>
+                    <td><strong>Return Date</strong></td>
+                </tr>
+            </thead>
+            <tbody id="activity-table-body">
+            </tbody>
+        </table>
+
+        <!-- ADDITIONAL DETAILS -->
+        <div class="section">
+            <div class="line">
+                Means of Transportation: <span id="span-trans" style="font-weight: bold; border-bottom: 1px solid #000; display: inline-block; min-width: 200px;"></span>
+            </div>
+            <div class="line">
+                Per Diem / Expenses Charged to: <span id="span-per-diem" style="font-weight: bold; border-bottom: 1px solid #000; display: inline-block; min-width: 200px;"></span>
+            </div>
+            <div class="line">
+                Remark/s or Special Instruction/s: <span id="span-remarks" style="font-weight: bold; border-bottom: 1px solid #000; display: inline-block; min-width: 200px;"></span>
+            </div>
+            <div class="line">
+                Appropriation of which travel expenses should be charged: <span id="span-approp" style="font-weight: bold; border-bottom: 1px solid #000; display: inline-block; min-width: 200px;"></span>
+            </div>
+        </div>
+
+        <!-- NOTED / RECOMMENDING / APPROVED -->
+        <table class="approval-table no-border">
+            <tr id="approval-header-row">
+                <td id="approval-header-noted"><strong>Noted:</strong></td>
+                <td id="approval-header-rec"><strong>Recommending Approval:</strong></td>
+                <td id="approval-header-approved" style="display:none;"><strong>Approved:</strong></td>
+            </tr>
+            <tr id="approval-signature-row">
+                <td id="approval-signature-noted">
+                    <div class="signature"><span id="span-noted-name"></span></div>
+                    <div class="position"><span id="span-noted-pos1"></span></div>
+                    <div class="position"><span id="span-noted-pos2"></span></div>
+                </td>
+                <td id="approval-signature-rec">
+                    <div class="signature"><span id="span-rec-name"></span></div>
+                    <div class="position"><span id="span-rec-pos1"></span></div>
+                    <div class="position"><span id="span-rec-pos2"></span></div>
+                </td>
+                <td id="approval-signature-approved" style="display:none;">
+                    <div class="signature"><strong>ENGR. JOSE ALBERT A. BARROGO</strong></div>
+                    <div class="position">Director III</div>
+                    <div class="position">OIC – Regional Executive Director</div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- APPROVED (standalone, shown when Recommending Approval is filled) -->
+        <div class="approved-wrapper" id="approved-standalone">
+            <div class="approved">
+                <strong>Approved:</strong><br><br><br>
+                <strong>ENGR. JOSE ALBERT A. BARROGO</strong><br>
+                Director III<br>
+                OIC – Regional Executive Director
+            </div>
+        </div>
+
+        <!-- AUTHORITY TO TRAVEL SECTION (conditionally shown) -->
+        <div id="authority-travel-section" style="display:none; margin-top:40px;">
+            <div style="text-align:center; font-weight:bold; font-size:1.15em; margin-bottom:18px;">AUTHORITY TO TRAVEL</div>
+            <div id="authority-travel-sentence" style="text-align:justify; font-size:11pt;">
+                This is to authorize Mr/s <span id="authority-names"></span> of the <span id="authority-program"></span> of Department of Agriculture-Regional Field Office Negros Island Region (DARFO-NIR) to travel to <span id="authority-destination"></span> for the purpose of attending the <span id="authority-purpose"></span>.
+            </div>
+            <div style="width:250px; text-align:left; float:right; margin-top:32px;">
+                <div style="font-weight:bold;">Approved:</div>
+                <div style="margin-top:32px;">
+                    ENGR. JOSE ALBERT A. BARROGO<br>
+                    Director III<br>
+                    OIC – Regional Executive Director
+                </div>
+            </div>
+            <div style="clear:both;"></div>
+        </div>
+
+
+    </div>
+
+    <script>
+                        // Authority to Travel: fill from manual employee list and first travel row (read from DOM when called; no listeners on travel inputs)
+                        function updateAuthorityTravelSentence() {
+                            var namesEl = document.getElementById('authority-names');
+                            var programEl = document.getElementById('authority-program');
+                            var destEl = document.getElementById('authority-destination');
+                            var purposeEl = document.getElementById('authority-purpose');
+                            if (!namesEl || !programEl || !destEl || !purposeEl) return;
+                            var rows = document.querySelectorAll('#employee-list .employee-row');
+                            var names = [];
+                            var firstDivision = '';
+                            for (var i = 0; i < rows.length; i++) {
+                                var nameInp = rows[i].querySelector('.employee-input');
+                                var divInp = rows[i].querySelector('.division-input');
+                                var n = nameInp && nameInp.value ? nameInp.value.trim() : '';
+                                if (n) names.push(n);
+                                if (i === 0 && divInp && divInp.value) firstDivision = divInp.value.trim();
+                            }
+                            namesEl.textContent = names.join(', ');
+                            programEl.textContent = firstDivision;
+                            var firstTravel = document.querySelector('#travel-details-rows .travel-details-row');
+                            var destInp = firstTravel && firstTravel.querySelector('.input-dest');
+                            var purposeInp = firstTravel && firstTravel.querySelector('.input-purpose');
+                            destEl.textContent = (destInp && destInp.value) ? destInp.value.trim() : '';
+                            purposeEl.textContent = (purposeInp && purposeInp.value) ? purposeInp.value.trim() : '';
+                        }
+                        // Toggle Authority to Travel section; when shown, refresh sentence from current DOM
+                        document.getElementById('toggle-authority-travel').addEventListener('change', function() {
+                            document.getElementById('authority-travel-section').style.display = this.checked ? '' : 'none';
+                            if (this.checked) setTimeout(updateAuthorityTravelSentence, 0);
+                        });
+                // --- Travel Details Row Logic ---
+                function getTravelRowsData() {
+                    const rows = Array.from(document.querySelectorAll('#travel-details-rows .travel-details-row'));
+                    return rows.map(row => ({
+                        depDate: row.querySelector('.input-dep-date').value,
+                        retDate: row.querySelector('.input-ret-date').value,
+                        dest: row.querySelector('.input-dest').value,
+                        purpose: row.querySelector('.input-purpose').value,
+                        outputs: row.querySelector('.input-outputs').value,
+                        reportTo: row.querySelector('.input-report-to').value
+                    }));
+                }
+
+                function renderActivityTable() {
+                    const tbody = document.getElementById('activity-table-body');
+                    tbody.innerHTML = '';
+                    const travelRows = getTravelRowsData();
+                    travelRows.forEach(row => {
+                        const tr = document.createElement('tr');
+                        tr.className = 'activity-row';
+                        tr.innerHTML = `
+                            <td><span style="font-weight: bold; text-align: left; display: block;">${formatDateLong(row.depDate)}</span></td>
+                            <td><span style="font-weight: bold; text-align: left; display: block;">${formatDateLong(row.retDate)}</span></td>
+                            <td><span style="font-weight: bold; text-align: left; display: block;">${row.dest}</span></td>
+                            <td><span style="font-weight: bold; text-align: left; display: block;">${row.purpose}</span></td>
+                            <td><span style="font-weight: bold; text-align: left; display: block;">${row.outputs}</span></td>
+                            <td><span style="font-weight: bold; text-align: left; display: block;">${row.reportTo}</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                function updateTravelOrderNumberMultiRow() {
+                    const travelRows = getTravelRowsData();
+                    // Find earliest non-empty depDate
+                    const depDates = travelRows.map(r => r.depDate).filter(Boolean);
+                    let earliest = '';
+                    if (depDates.length) {
+                        earliest = depDates.sort()[0];
+                    }
+                    let toNum = '';
+                    if (earliest) {
+                        const parts = earliest.split('-');
+                        if (parts.length === 3) {
+                            toNum = `${parts[0]}-${parts[1]}${parts[2]}-____`;
+                        }
+                    }
+                    document.getElementById('span-to-num').innerText = toNum;
+                }
+
+                function attachTravelRowEvents(row) {
+                    Array.from(row.querySelectorAll('input')).forEach(input => {
+                        input.addEventListener('input', () => {
+                            renderActivityTable();
+                            updateTravelOrderNumberMultiRow();
+                        });
+                        input.addEventListener('change', () => {
+                            renderActivityTable();
+                            updateTravelOrderNumberMultiRow();
+                        });
+                    });
+                }
+
+                document.getElementById('add-travel-row-btn').addEventListener('click', function() {
+                    const container = document.getElementById('travel-details-rows');
+                    const newRow = document.createElement('div');
+                    newRow.className = 'travel-details-row';
+                    newRow.innerHTML = `
+                        <label>Departure Date: <input type="date" class="input-dep-date"></label>
+                        <label>Return Date: <input type="date" class="input-ret-date"></label>
+                        <label>Destination: <input type="text" class="input-dest"></label>
+                        <label>Activity / Purpose: <input type="text" class="input-purpose"></label>
+                        <label>Expected Outputs: <input type="text" class="input-outputs"></label>
+                        <label>Report To / Contacted: <input type="text" class="input-report-to"></label>
+                    `;
+                    container.appendChild(newRow);
+                    attachTravelRowEvents(newRow);
+                });
+
+                // Attach events to initial row
+                attachTravelRowEvents(document.querySelector('#travel-details-rows .travel-details-row'));
+                // Initial render
+                renderActivityTable();
+                updateTravelOrderNumberMultiRow();
+
+                // Restore mapping for date filed, additional details, and signatories
+                const restoreFields = [
+                    'date-filed', 'trans', 'per-diem', 'remarks', 'approp',
+                    'noted-name', 'noted-pos1', 'noted-pos2',
+                    'rec-name', 'rec-pos1', 'rec-pos2'
+                ];
+                restoreFields.forEach(field => {
+                    const input = document.getElementById(`input-${field}`);
+                    const span = document.getElementById(`span-${field}`);
+                    if (input && span) {
+                        // Use 'input' for text, 'change' for date
+                        const eventType = input.type === 'date' ? 'change' : 'input';
+                        input.addEventListener(eventType, () => {
+                            span.innerText = input.value;
+                            if (['noted-name', 'rec-name'].includes(field)) {
+                                updateApprovalHeaderVisibility();
+                            }
+                        });
+                        // Initial update
+                        span.innerText = input.value;
+                    }
+                });
+
+                // Ensure approval header/signature rows are hidden if both signatories are empty (on load)
+                function updateApprovalHeaderVisibility() {
+                    const notedName = document.getElementById('input-noted-name').value.trim();
+                    const recName = document.getElementById('input-rec-name').value.trim();
+                    const headerRow = document.getElementById('approval-header-row');
+                    const signatureRow = document.getElementById('approval-signature-row');
+                    const headerNoted = document.getElementById('approval-header-noted');
+                    const headerRec = document.getElementById('approval-header-rec');
+                    const headerApproved = document.getElementById('approval-header-approved');
+                    const sigNoted = document.getElementById('approval-signature-noted');
+                    const sigRec = document.getElementById('approval-signature-rec');
+                    const sigApproved = document.getElementById('approval-signature-approved');
+                    const approvedStandalone = document.getElementById('approved-standalone');
+                    
+                    if (!notedName && !recName) {
+                        // No signatories: hide approval table, show standalone approved
+                        headerRow.style.display = 'none';
+                        signatureRow.style.display = 'none';
+                        approvedStandalone.style.display = '';
+                        approvedStandalone.classList.remove('centered');
+                    } else if (notedName && !recName) {
+                        // Only Noted: show Noted + Approved in same row
+                        headerRow.style.display = '';
+                        signatureRow.style.display = '';
+                        headerNoted.style.display = '';
+                        sigNoted.style.display = '';
+                        headerRec.style.display = 'none';
+                        sigRec.style.display = 'none';
+                        headerApproved.style.display = '';
+                        sigApproved.style.display = '';
+                        approvedStandalone.style.display = 'none';
+                    } else if (!notedName && recName) {
+                        // Only Recommending: show Recommending only, standalone Approved below
+                        headerRow.style.display = '';
+                        signatureRow.style.display = '';
+                        headerNoted.style.display = 'none';
+                        sigNoted.style.display = 'none';
+                        headerRec.style.display = '';
+                        sigRec.style.display = '';
+                        headerApproved.style.display = 'none';
+                        sigApproved.style.display = 'none';
+                        approvedStandalone.style.display = '';
+                        approvedStandalone.classList.remove('centered');
+                    } else {
+                        // Both Noted and Recommending: show both, standalone Approved below centered
+                        headerRow.style.display = '';
+                        signatureRow.style.display = '';
+                        headerNoted.style.display = '';
+                        sigNoted.style.display = '';
+                        headerRec.style.display = '';
+                        sigRec.style.display = '';
+                        headerApproved.style.display = 'none';
+                        sigApproved.style.display = 'none';
+                        approvedStandalone.style.display = '';
+                        approvedStandalone.classList.add('centered');
+                    }
+                }
+                // Initial check
+                updateApprovalHeaderVisibility();
+        // Employee information: manual encoding only (no auto-fill). NAME, POSITION, DIVISION paired per row.
+        function syncEmployeeRowsToDocument() {
+            const rows = document.querySelectorAll('#employee-list .employee-row');
+            const employees = [];
+            for (let i = 0; i < rows.length; i++) {
+                const nameEl = rows[i].querySelector('.employee-input');
+                const posEl = rows[i].querySelector('.position-input');
+                const divEl = rows[i].querySelector('.division-input');
+                const name = (nameEl && nameEl.value) ? nameEl.value.trim() : '';
+                if (name) {
+                    employees.push({
+                        name: name,
+                        position: (posEl && posEl.value) ? posEl.value.trim() : '',
+                        division: (divEl && divEl.value) ? divEl.value.trim() : ''
+                    });
+                }
+            }
+            const nameSpan = document.getElementById('span-name');
+            const positionSpan = document.getElementById('span-position');
+            const divisionSpan = document.getElementById('span-division');
+            const positionRow = document.getElementById('position-row');
+            if (!nameSpan || !positionSpan || !divisionSpan) return;
+            if (employees.length === 0) {
+                nameSpan.innerHTML = '';
+                positionSpan.innerHTML = '';
+                divisionSpan.innerHTML = '';
+                if (positionRow) positionRow.style.display = '';
+                return;
+            }
+            const lineHeight = 18;
+            if (employees.length === 1) {
+                nameSpan.innerHTML = `<span style='font-weight:bold;text-transform:uppercase;display:inline-block;width:100%;font-size:11pt;'>${employees[0].name}</span>`;
+                positionSpan.innerHTML = `<span style='font-weight:bold;text-transform:uppercase;display:inline-block;width:100%;font-size:11pt;'>${employees[0].position}</span>`;
+                divisionSpan.innerHTML = `<span style='font-weight:bold;text-transform:uppercase;display:inline-block;width:100%;font-size:11pt;'>${employees[0].division}</span>`;
+                if (positionRow) positionRow.style.display = '';
+            } else {
+                nameSpan.innerHTML = employees.map((emp, idx) =>
+                    `<div style='font-size:11pt;height:${lineHeight}px;line-height:${lineHeight}px;'><span style='font-weight:bold;text-transform:uppercase;'>${idx + 1}. ${emp.name}</span><span style='font-weight:normal;text-transform:uppercase;margin-left:4px;'>, ${emp.position}</span></div>`
+                ).join('');
+                positionSpan.innerHTML = '';
+                divisionSpan.innerHTML = [...new Set(employees.map(e => e.division).filter(Boolean))].map(div =>
+                    `<div style='font-weight:bold;text-transform:uppercase;font-size:11pt;height:${lineHeight}px;line-height:${lineHeight}px;'>${div}</div>`
+                ).join('');
+                if (positionRow) positionRow.style.display = 'none';
+            }
+            if (employees.length > 1) {
+                nameSpan.parentElement.classList.add('multi-line');
+                if (divisionSpan.innerHTML && divisionSpan.querySelectorAll('div').length > 1) divisionSpan.parentElement.classList.add('multi-line');
+            } else {
+                nameSpan.parentElement.classList.remove('multi-line');
+                divisionSpan.parentElement.classList.remove('multi-line');
+            }
+            if (typeof updateAuthorityTravelSentence === 'function') updateAuthorityTravelSentence();
+        }
+        function attachEmployeeRowEvents(row) {
+            row.querySelectorAll('.employee-input, .position-input, .division-input').forEach(function(inp) {
+                inp.addEventListener('input', syncEmployeeRowsToDocument);
+                inp.addEventListener('change', syncEmployeeRowsToDocument);
+            });
+        }
+        document.getElementById('add-employee-row').addEventListener('click', function() {
+            const list = document.getElementById('employee-list');
+            const firstRow = list.querySelector('.employee-row');
+            if (!firstRow) return;
+            const newRow = firstRow.cloneNode(true);
+            newRow.querySelectorAll('input').forEach(function(i) { i.value = ''; });
+            newRow.querySelector('.remove-employee-row').style.display = list.querySelectorAll('.employee-row').length >= 1 ? 'inline-block' : 'none';
+            list.appendChild(newRow);
+            attachEmployeeRowEvents(newRow);
+            list.querySelectorAll('.employee-row').forEach(function(r, i) {
+                var btn = r.querySelector('.remove-employee-row');
+                if (btn) btn.style.display = list.querySelectorAll('.employee-row').length > 1 ? 'inline-block' : 'none';
+            });
+            newRow.querySelector('.remove-employee-row').addEventListener('click', function() {
+                if (list.querySelectorAll('.employee-row').length <= 1) return;
+                newRow.remove();
+                list.querySelectorAll('.employee-row').forEach(function(r) {
+                    var b = r.querySelector('.remove-employee-row');
+                    if (b) b.style.display = list.querySelectorAll('.employee-row').length > 1 ? 'inline-block' : 'none';
+                });
+                syncEmployeeRowsToDocument();
+            });
+            syncEmployeeRowsToDocument();
+        });
+        document.querySelectorAll('#employee-list .employee-row').forEach(function(row) {
+            attachEmployeeRowEvents(row);
+            var btn = row.querySelector('.remove-employee-row');
+            if (btn) {
+                btn.style.display = document.querySelectorAll('#employee-list .employee-row').length > 1 ? 'inline-block' : 'none';
+                btn.addEventListener('click', function() {
+                    if (document.querySelectorAll('#employee-list .employee-row').length <= 1) return;
+                    row.remove();
+                    document.querySelectorAll('#employee-list .employee-row').forEach(function(r) {
+                        var b = r.querySelector('.remove-employee-row');
+                        if (b) b.style.display = document.querySelectorAll('#employee-list .employee-row').length > 1 ? 'inline-block' : 'none';
+                    });
+                    syncEmployeeRowsToDocument();
+                });
+            }
+        });
+        syncEmployeeRowsToDocument();
+
+        // Format date as "February 10, 2026"
+        function formatDateLong(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return dateString;
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        }
+
+        // Set current date and travel order number format
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+
+        const dateFiledInput = document.getElementById('input-date-filed');
+        const dateFiledSpan = document.getElementById('span-date-filed');
+        dateFiledInput.value = `${year}-${month}-${day}`;
+        dateFiledSpan.innerText = formatDateLong(dateFiledInput.value);
+        dateFiledInput.addEventListener('input', function() {
+            dateFiledSpan.innerText = formatDateLong(this.value);
+        });
+
+        function updateTravelOrderNumber() {
+            const depDateInput = document.querySelector('.input-dep-date');
+            let depDate = depDateInput ? depDateInput.value : '';
+            let toNum = '';
+            if (depDate) {
+                // depDate format: yyyy-mm-dd
+                const parts = depDate.split('-');
+                if (parts.length === 3) {
+                    toNum = `${parts[0]}-${parts[1]}${parts[2]}-____`;
+                }
+            } else {
+                toNum = '';
+            }
+            document.getElementById('span-to-num').innerText = toNum;
+        }
+
+        // Initial set
+        updateTravelOrderNumber();
+        // Update on departure date change
+        const depDateInput = document.querySelector('.input-dep-date');
+        if (depDateInput) {
+            depDateInput.addEventListener('change', updateTravelOrderNumber);
+        }
+        
+        // Map inputs to spans
+        const fields = [
+            'to-num', 'date-filed', 'station', 'salary',
+            'dep-date', 'ret-date', 'dest', 'purpose', 'outputs', 'report-to',
+            'trans', 'per-diem', 'remarks', 'approp',
+            'noted-name', 'noted-pos1', 'noted-pos2',
+            'rec-name', 'rec-pos1', 'rec-pos2'
+        ];
+
+        fields.forEach(field => {
+            const input = document.getElementById(`input-${field}`);
+            const span = document.getElementById(`span-${field}`);
+            const updateStationMultiLine = () => {
+                if (field === 'station') {
+                    span.parentElement.classList.toggle('multi-line', (input.value || '').length > 40);
+                }
+            };
+            const updateApprovalHeaderVisibility = () => {
+                if (['noted-name', 'rec-name'].includes(field)) {
+                    const notedName = document.getElementById('input-noted-name').value.trim();
+                    const recName = document.getElementById('input-rec-name').value.trim();
+                    const headerRow = document.getElementById('approval-header-row');
+                    const signatureRow = document.getElementById('approval-signature-row');
+                    const headerNoted = document.getElementById('approval-header-noted');
+                    const headerRec = document.getElementById('approval-header-rec');
+                    const headerApproved = document.getElementById('approval-header-approved');
+                    const sigNoted = document.getElementById('approval-signature-noted');
+                    const sigRec = document.getElementById('approval-signature-rec');
+                    const sigApproved = document.getElementById('approval-signature-approved');
+                    const approvedStandalone = document.getElementById('approved-standalone');
+                    
+                    if (!notedName && !recName) {
+                        headerRow.style.display = 'none';
+                        signatureRow.style.display = 'none';
+                        approvedStandalone.style.display = '';
+                        approvedStandalone.classList.remove('centered');
+                    } else if (notedName && !recName) {
+                        headerRow.style.display = '';
+                        signatureRow.style.display = '';
+                        headerNoted.style.display = '';
+                        sigNoted.style.display = '';
+                        headerRec.style.display = 'none';
+                        sigRec.style.display = 'none';
+                        headerApproved.style.display = '';
+                        sigApproved.style.display = '';
+                        approvedStandalone.style.display = 'none';
+                    } else if (!notedName && recName) {
+                        // Only Recommending: show Recommending + Approved in same row (Recommending takes Noted's position)
+                        headerRow.style.display = '';
+                        signatureRow.style.display = '';
+                        headerNoted.style.display = '';
+                        headerNoted.innerHTML = '<strong>Recommending Approval:</strong>';
+                        sigNoted.style.display = '';
+                        sigNoted.innerHTML = `
+                            <div class="signature"><span id="span-rec-name">${recName}</span></div>
+                            <div class="position"><span id="span-rec-pos1">${document.getElementById('input-rec-pos1').value}</span></div>
+                            <div class="position"><span id="span-rec-pos2">${document.getElementById('input-rec-pos2').value}</span></div>
+                        `;
+                        headerRec.style.display = 'none';
+                        sigRec.style.display = 'none';
+                        headerApproved.style.display = '';
+                        sigApproved.style.display = '';
+                        approvedStandalone.style.display = 'none';
+                    } else {
+                        // Both Noted and Recommending: show both, standalone Approved below centered
+                        headerRow.style.display = '';
+                        signatureRow.style.display = '';
+                        headerNoted.style.display = '';
+                        headerNoted.innerHTML = '<strong>Noted:</strong>';
+                        sigNoted.style.display = '';
+                        sigNoted.innerHTML = `
+                            <div class="signature"><span id="span-noted-name">${notedName}</span></div>
+                            <div class="position"><span id="span-noted-pos1">${document.getElementById('input-noted-pos1').value}</span></div>
+                            <div class="position"><span id="span-noted-pos2">${document.getElementById('input-noted-pos2').value}</span></div>
+                        `;
+                        headerRec.style.display = '';
+                        sigRec.style.display = '';
+                        headerApproved.style.display = 'none';
+                        sigApproved.style.display = 'none';
+                        approvedStandalone.style.display = '';
+                        approvedStandalone.classList.add('centered');
+                    }
+                }
+            };
+            // Use 'change' for date fields and selects, 'input' for text fields
+            if (input && (input.type === 'date' || input.tagName === 'SELECT')) {
+                input.addEventListener('change', () => {
+                    span.innerText = (field === 'date-filed') ? formatDateLong(input.value) : input.value;
+                    if (field === 'dep-date') {
+                        updateTravelOrderNumber();
+                    }
+                    updateStationMultiLine();
+                    updateApprovalHeaderVisibility();
+                    // Salary: show underline if empty
+                    if (field === 'salary') {
+                        span.innerText = input.value || '\u00A0';
+                        if (!input.value) {
+                            span.parentElement.classList.add('blank');
+                        } else {
+                            span.parentElement.classList.remove('blank');
+                        }
+                    }
+                });
+            } else if (input) {
+                input.addEventListener('input', () => {
+                    span.innerText = input.value;
+                    updateStationMultiLine();
+                    updateApprovalHeaderVisibility();
+                    // Salary: show underline if empty
+                    if (field === 'salary') {
+                        span.innerText = input.value || '\u00A0';
+                        if (!input.value) {
+                            span.parentElement.classList.add('blank');
+                        } else {
+                            span.parentElement.classList.remove('blank');
+                        }
+                    }
+                });
+            }
+            // Initial update
+            if (input) {
+                span.innerText = (field === 'date-filed') ? formatDateLong(input.value) : input.value;
+                updateStationMultiLine();
+                updateApprovalHeaderVisibility();
+                // Salary: show underline if empty
+                if (field === 'salary') {
+                    span.innerText = input.value || '\u00A0';
+                    if (!input.value) {
+                        span.parentElement.classList.add('blank');
+                    } else {
+                        span.parentElement.classList.remove('blank');
+                    }
+                }
+                // Ensure TO number is set if departure date is pre-filled
+                if (field === 'dep-date') {
+                    updateTravelOrderNumber();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
