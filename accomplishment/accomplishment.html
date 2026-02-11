@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Accomplishment Report</title>
+
+<style>
+    @page {
+        size: 8.5in 13in;
+        margin: 0;
+    }
+ 
+    body {
+        margin: 0;
+        padding: 24px;
+        font-family: Cambria, Georgia, 'Times New Roman', serif;
+        color: #000;
+        background: #6b7280;
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding-top: 70px;
+    }
+        /* Top Header Styles */
+    .top-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #2d5016;
+        color: rgb(0, 0, 0);
+        padding: 12px 24px;
+        z-index: 10000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .top-header h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: bold;
+        color: white;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .print-btn, .reset-btn {
+        padding: 8px 16px;
+        font-size: 11pt;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+    }
+
+    .print-btn {
+        background: white;
+        color: #2d5016;
+        font-weight: bold;
+    }
+
+    .print-btn:hover {
+        background: #f0f0f0;
+        transform: translateY(-1px);
+    }
+
+    .reset-btn {
+        background: #6b7280;
+        color: white;
+    }
+
+    .reset-btn:hover {
+        background: #4b5563;
+        transform: translateY(-1px);
+    }
+
+    .paper-container {
+        position: relative;
+        width: 8.5in;
+        min-height: 13in;
+        margin: 0 auto;
+        background: #fff;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+        box-sizing: border-box;
+    }
+
+    .page {
+        position: relative;
+        width: 8.5in;
+        min-height: 13in;
+        box-sizing: border-box;
+    }
+
+    .border {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100mm;
+        z-index: 1;
+    }
+
+    .border-br {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 100mm;
+        z-index: 1;
+        transform: scale(-1, -1);
+    }
+
+    .content {
+        position: absolute;
+        top: 15mm;
+        left: 20mm;
+        right: 20mm;
+        bottom: 5mm;
+        z-index: 2;
+        font-size: 11pt;
+        line-height: 1.2;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header-wrapper {
+        position: relative;
+        margin-bottom: 20px;
+        font-size: 10.5pt;
+    }
+
+    .header-wrapper .logos {
+        position: absolute;
+        top: 15px;
+        left: 0;
+        display: flex;
+        gap: 10px;
+    }
+
+    .header-wrapper .logos img {
+        height: 63px;
+        left: 10px;
+    }
+
+    .header-text {
+        text-align: center;
+        font-size: 10.5pt;
+    }
+
+    .header-text .bold {
+        font-weight: bold;
+    }
+
+    .title {
+        font-weight: bold;
+        font-size: 14pt;
+        margin-top: 10mm;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .payroll-period-row {
+        text-align: center;
+        margin-bottom: 8mm;
+        font-size: 11pt;
+    }
+
+    .info {
+        margin-top: 6mm;
+        font-size: 11pt;
+    }
+
+    .label {
+        font-weight: bold;
+    }
+
+    /* Underline ONLY the INFO section inputs */
+    .info .info-blank {
+        border: none;
+        border-bottom: 1px solid #000; /* underline */
+        background: transparent;
+        font: inherit;
+        font-size: 11pt;
+        padding: 0 2px;
+        margin-left: 4px;
+    }
+
+    input.input-outline {
+        border: 1px solid #ccc !important;
+    }
+
+    .info-blank::placeholder {
+        color: #666;
+    }
+
+    .info-blank.uppercase {
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    #input-name,
+    #input-division {
+        width: 60%;
+    }
+
+
+    /* Date Picker Styles */
+    .period-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .date-picker-btn {
+        padding: 6px 12px;
+        font-size: 10pt;
+        cursor: pointer;
+        background: #2d5016;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-family: inherit;
+        margin-left: 8px;
+        transition: background 0.2s;
+    }
+
+    .date-picker-btn:hover {
+        background: #1e3a0f;
+    }
+
+    #period-display {
+        min-width: 150px;
+        text-align: center;
+        font-weight: bold;
+        border-bottom: 1px solid #000;
+        display: inline-block;
+        min-height: 1.2em; /* Add this to maintain height */
+        line-height: 1.2; /* Add this for consistent line height */
+        vertical-align: bottom; /* Add this to align properly */
+    }
+
+    /* Date Picker Modal */
+    .date-picker-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .date-picker-content {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        min-width: 300px;
+        font-family: Arial, sans-serif;
+    }
+
+    .date-picker-content h3 {
+        margin: 0 0 15px 0;
+        color: #2d5016;
+        text-align: center;
+    }
+
+    .date-inputs {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        justify-content: center;
+    }
+
+    .date-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .date-input-group label {
+        font-size: 11pt;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .date-input-group input {
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 11pt;
+        min-width: 120px;
+    }
+
+    .date-picker-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .date-picker-actions button {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 11pt;
+        transition: background 0.2s;
+    }
+
+    #apply-date-btn {
+        background: #2d5016;
+        color: white;
+    }
+
+    #apply-date-btn:hover {
+        background: #1e3a0f;
+    }
+
+    #cancel-date-btn {
+        background: #6b7280;
+        color: white;
+    }
+
+    #cancel-date-btn:hover {
+        background: #4b5563;
+    }
+
+    /* Hide date picker button in print */
+    @media print {
+        .date-picker-btn {
+            display: none;
+        }
+    }
+
+
+    #add-accomplishment-row-btn {
+        margin-top: 8px;
+        padding: 8px 16px;
+        font-size: 11pt;
+        cursor: pointer;
+        background: #2d5016;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+    }
+
+    #add-accomplishment-row-btn:hover {
+        background: #1e3a0f;
+    }
+
+    #delete-empty-rows-btn {
+        margin-top: 8px;
+        margin-left: 8px;
+        padding: 8px 16px;
+        font-size: 11pt;
+        cursor: pointer;
+        background: #6b7280;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+    }
+
+    #delete-empty-rows-btn:hover {
+        background: #4b5563;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8mm;
+        font-size: 10pt;
+    }
+
+    table, th, td {
+        border: 1px solid #000;
+    }
+
+    th {
+        text-align: center;
+        font-weight: bold;
+        padding: 4px;
+    }
+
+    td {
+        height: 25mm;
+        vertical-align: top;
+        padding: 4px;
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    td[contenteditable="true"] {
+        border: 1px solid #ccc !important;
+    }
+
+    td[contenteditable="true"]:focus {
+        outline: 1px solid #2d5016;
+        outline-offset: -1px;
+        background: #f8fff8;
+    }
+
+    /* Table cell placeholders */
+    td[contenteditable="true"]:empty::before {
+        content: "Type here...";
+        color: #999;
+        font-style: italic;
+        pointer-events: none;
+    }
+
+    /* Remove placeholder on focus */
+    td[contenteditable="true"]:focus:empty::before {
+        content: "";
+    }
+
+    .signatures {
+        margin-top: 15mm;
+        display: flex;
+        justify-content: space-between;
+        font-size: 10pt;
+    }
+
+    .sig-block {
+        width: 45%;
+        text-align: left;
+    }
+
+    .sig-name {
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .sig-position {
+        margin-top: 1mm;
+        font-weight: normal;
+    }
+
+    .sig-block .sig-input,
+    .approval-content .sig-input {
+        width: 100%;
+        min-width: 0;
+        margin-top: 0;
+        margin-left: 0;
+        font-size: 10pt;
+        border: none;
+        border-bottom: none;
+        background: transparent;
+        padding: 0;
+    }
+
+    .sig-block .sig-name .sig-input,
+    .approval-content .sig-name .sig-input {
+        text-transform: uppercase;
+        font-weight: bold;
+        border-bottom: 1px solid #000 !important;
+    }
+
+    .sig-block .sig-input:focus,
+    .approval-content .sig-input:focus {
+        outline: none;
+    }
+
+    .sig-name {
+        margin-top: 2mm;
+    }
+
+    .approval {
+        margin-top: 10mm;
+        text-align: left;
+        font-size: 10pt;
+    }
+
+    .approval-label {
+        display: block;
+        margin-bottom: 2mm;
+    }
+
+    .approval-content {
+        text-align: left;
+        display: block;
+        width: 45%;
+    }
+
+    .approval .sig-name {
+        margin-top: 2mm;
+    }
+
+    .content-body {
+        flex: 1 1 auto;
+    }
+
+    .page-footer {
+        margin-top: auto;
+        padding-top: 4mm;
+        margin-bottom: 6mm;
+        font-size: 9pt;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .page-footer a {
+        color: #000;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .page-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .footer-icon {
+        width: 18px;
+        height: 18px;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    @media print {
+        .top-header {
+            display: none !important;
+        }
+        body {
+            padding: 0;
+            background: #fff;
+            padding-top: 0; /* Remove padding for print */
+        }
+        .paper-container {
+            box-shadow: none;
+            margin: 0;
+        }
+        #add-accomplishment-row-btn,
+        #delete-empty-rows-btn {
+            display: none;
+        }
+        input.input-outline {
+            border: none !important;
+        }
+        .sig-block .sig-name .sig-input,
+        .approval-content .sig-name .sig-input {
+            border-bottom: 1px solid #000 !important;
+        }
+        td[contenteditable="true"] {
+            border: 1px solid #000 !important;
+            background: transparent !important;
+        }
+        input::placeholder {
+            color: transparent !important;
+        }
+        td[contenteditable="true"]:empty::before {
+            content: "" !important;
+            display: none !important;
+        }
+    }
+</style>
+</head>
+
+<body>
+<!-- Top Header with Print Controls -->
+<div class="top-header">
+    <div class="header-content">
+        <h1>Accomplishment Report Generator</h1>
+        <div class="header-actions">
+            <button id="print-btn" class="print-btn">🖨️ Print Document</button>
+            <button id="reset-btn" class="reset-btn">🔄 Reset Form</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="paper-container">
+    <!-- BORDER bottom-right of page (flipped) - must be first so it's behind content -->
+    <img src="border.png" class="border-br" alt="">
+<div class="page">
+    <!-- BORDER top-left -->
+    <img src="border.png" class="border" alt="">
+
+    <div class="content">
+        <div class="content-body">
+        <!-- HEADER (from travel.html) -->
+        <div class="header-wrapper">
+            <div class="logos">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b1/Bagong_Pilipinas_logo.png" alt="BP Logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Logo_of_the_Department_of_Agriculture_of_the_Philippines.jpg" alt="DA Logo">
+            </div>
+
+            <div class="header-text">
+                Republic of the Philippines<br>
+                <span class="bold">DEPARTMENT OF AGRICULTURE</span><br>
+                <span class="bold">REGIONAL FIELD OFFICE – NEGROS ISLAND REGION</span><br>
+                LBP Annex Bldg., Gatuslao St. Brgy 9, Bacolod City<br>
+                nir@mail.da.gov.ph | (034) 468-5355
+            </div>
+        </div>
+
+        <!-- Payroll period: centered under title -->
+        <div class="payroll-period-row">
+            <div class="title">Accomplishment Report</div>
+            <div class="period-container">
+                <span>For the Payroll Period:</span>
+                <span id="period-display"></span>
+                <button type="button" id="date-picker-btn" class="date-picker-btn">
+                    📅 Select Date Range
+                </button>
+            </div>
+        </div>
+
+        <!-- INFO -->
+        <div class="info">
+            <div class="info-row">
+                <span class="label">NAME OF PERSONNEL:</span>
+                <input type="text" id="input-name" class="info-blank uppercase" placeholder="Name">
+            </div>
+            
+            <div class="info-row">
+                <span class="label">DIVISION/PROGRAM:</span>
+                <input type="text" id="input-division" class="info-blank uppercase" placeholder="Division/Program">
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <table id="accomplishment-table">
+            <thead>
+                <tr>
+                    <th style="width:30%">TARGET (Description)</th>
+                    <th style="width:15%">TARGET<br>QUANTITY / FREQUENCY</th>
+                    <th style="width:30%">OUTPUT / ACTUAL ACCOMPLISHMENT</th>
+                    <th style="width:15%">ACTUAL<br>QUANTITY / FREQUENCY</th>
+                </tr>
+            </thead>
+            <tbody id="accomplishment-table-body">
+                <tr class="accomplishment-row">
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                    <td contenteditable="true"></td>
+                </tr>
+            </tbody>
+        </table>
+        <button type="button" id="add-accomplishment-row-btn">+ Add row</button>
+        <button type="button" id="delete-empty-rows-btn">Delete empty rows</button>
+
+        <!-- SIGNATURES -->
+        <div class="signatures">
+            <div class="sig-block">
+                Certified True and Correct:
+                <br>
+                <br>
+                <br>
+                <div class="sig-name"><input type="text" id="input-employee-name" class="info-blank sig-input input-outline" placeholder="Name of employee"></div>
+                <div class="sig-position"><input type="text" id="input-employee-pos1" class="info-blank sig-input input-outline" placeholder="Position / designation"></div>
+                <div class="sig-position"><input type="text" id="input-employee-pos2" class="info-blank sig-input input-outline" placeholder=""></div>
+            </div>
+
+            <div class="sig-block">
+                Verified by:
+                <br>
+                <br>
+                <br>
+                <div class="sig-name"><input type="text" id="input-division-head-name" class="info-blank sig-input input-outline" placeholder="Name of division head"></div>
+                <div class="sig-position"><input type="text" id="input-division-head-pos1" class="info-blank sig-input input-outline" placeholder="Position / designation"></div>
+                <div class="sig-position"><input type="text" id="input-division-head-pos2" class="info-blank sig-input input-outline" placeholder=""></div>
+            </div>
+        </div>
+        <div class="approval">
+            <div class="approval-label">Approved by:</div>
+            <br>
+            <br>
+            <br>
+            <div class="approval-content">
+                <div class="sig-name"><input type="text" id="input-approved-name" class="info-blank sig-input input-outline" placeholder="Name of RTD in-charge"></div>
+                <div class="sig-position"><input type="text" id="input-approved-pos1" class="info-blank sig-input input-outline" placeholder="Position / designation"></div>
+                <div class="sig-position"><input type="text" id="input-approved-pos2" class="info-blank sig-input input-outline" placeholder=""></div>
+            </div>
+        </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="page-footer">
+            <a href="https://nir.da.gov.ph" target="_blank" rel="noopener">
+                <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                nir.da.gov.ph
+            </a>
+            <a href="https://www.facebook.com/DepartmentofAgricultureNIR" target="_blank" rel="noopener">
+                <svg class="footer-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                /DepartmentofAgricultureNIR
+            </a>
+        </div>
+
+    </div>
+</div>
+</div>
+
+<script>
+    (function() {
+    
+        /* ===== EXISTING CODE (unchanged) ===== */
+        document.getElementById('add-accomplishment-row-btn').addEventListener('click', function() {
+            const tbody = document.getElementById('accomplishment-table-body');
+            const tr = document.createElement('tr');
+            tr.className = 'accomplishment-row';
+            tr.innerHTML = '<td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td>';
+            tbody.appendChild(tr);
+        });
+    
+        document.getElementById('delete-empty-rows-btn').addEventListener('click', function() {
+            const tbody = document.getElementById('accomplishment-table-body');
+            const rows = Array.from(tbody.querySelectorAll('tr.accomplishment-row'));
+            var emptyRows = rows.filter(function(tr) {
+                return Array.from(tr.querySelectorAll('td')).every(function(td) { return !td.textContent.trim(); });
+            });
+            if (emptyRows.length >= rows.length) {
+                emptyRows = emptyRows.slice(0, -1);
+            }
+            emptyRows.forEach(function(tr) { tr.remove(); });
+        });
+    
+        document.getElementById('accomplishment-table').addEventListener('keydown', function(e) {
+            if (e.key !== 'Enter') return;
+            var cell = e.target.closest('td[contenteditable="true"]');
+            if (!cell) return;
+            e.preventDefault();
+            var isEmpty = !cell.textContent.trim();
+            var html = isEmpty ? '\u2022 ' : '<br>\u2022 ';
+            try {
+                document.execCommand('insertHTML', false, html);
+            } catch (_) {
+                document.execCommand('insertText', false, isEmpty ? '\u2022 ' : '\n\u2022 ');
+            }
+        });
+    
+        /* ===== AUTO-SYNC NAME & DIVISION ===== */
+        const inputNameTop = document.getElementById('input-name');
+        const inputDivisionTop = document.getElementById('input-division');
+    
+        const inputEmployeeName = document.getElementById('input-employee-name');
+        const inputEmployeePos = document.getElementById('input-employee-pos1');
+    
+        if (inputNameTop && inputEmployeeName) {
+            inputNameTop.addEventListener('input', function () {
+                inputEmployeeName.value = this.value;
+            });
+        }
+    
+        if (inputDivisionTop && inputEmployeePos) {
+            inputDivisionTop.addEventListener('input', function () {
+                inputEmployeePos.value = this.value;
+            });
+        }
+    
+    })();
+
+
+     /* ===== DATE RANGE PICKER ===== */
+     document.addEventListener('DOMContentLoaded', function() {
+        // Create modal for date picker
+        const modalHTML = `
+            <div class="date-picker-modal" id="datePickerModal">
+                <div class="date-picker-content">
+                    <h3>Select Payroll Period</h3>
+                    <div class="date-inputs">
+                        <div class="date-input-group">
+                            <label for="start-date">Start Date:</label>
+                            <input type="date" id="start-date">
+                        </div>
+                        <div class="date-input-group">
+                            <label for="end-date">End Date:</label>
+                            <input type="date" id="end-date">
+                        </div>
+                    </div>
+                    <div class="date-picker-actions">
+                        <button type="button" id="apply-date-btn">Apply</button>
+                        <button type="button" id="cancel-date-btn">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        const datePickerBtn = document.getElementById('date-picker-btn');
+        const periodDisplay = document.getElementById('period-display');
+        const modal = document.getElementById('datePickerModal');
+        const startDateInput = document.getElementById('start-date');
+        const endDateInput = document.getElementById('end-date');
+        const applyBtn = document.getElementById('apply-date-btn');
+        const cancelBtn = document.getElementById('cancel-date-btn');
+        
+        // Format date to "February 1-28, 2026" format
+        function formatDateRange(start, end) {
+            const startDate = new Date(start);
+            const endDate = new Date(end);
+            
+            // Check if dates are valid
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                return "_____________________";
+            }
+            
+            // Check if same year
+            if (startDate.getFullYear() !== endDate.getFullYear()) {
+                return `${startDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} - ${endDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+            }
+            
+            // Check if same month
+            if (startDate.getMonth() === endDate.getMonth()) {
+                return `${startDate.toLocaleDateString('en-US', { month: 'long' })} ${startDate.getDate()}-${endDate.getDate()}, ${startDate.getFullYear()}`;
+            }
+            
+            // Different months, same year
+            return `${startDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} - ${endDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+        }
+        
+        // Open modal - start with empty inputs
+        datePickerBtn.addEventListener('click', function() {
+            // Clear the inputs
+            startDateInput.value = '';
+            endDateInput.value = '';
+            
+            modal.style.display = 'flex';
+        });
+        
+        // Apply date range
+        applyBtn.addEventListener('click', function() {
+            const startDate = startDateInput.value;
+            const endDate = endDateInput.value;
+            
+            // Only apply if both dates are selected
+            if (startDate && endDate) {
+                const formatted = formatDateRange(startDate, endDate);
+                periodDisplay.textContent = formatted;
+                modal.style.display = 'none';
+            }
+         });
+        
+        // Cancel
+        cancelBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+        
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        // Close with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.style.display === 'flex') {
+                modal.style.display = 'none';
+            }
+        });
+    });
+
+    /* ===== PRINT AND RESET FUNCTIONALITY ===== */
+    document.addEventListener('DOMContentLoaded', function() {
+        const printBtn = document.getElementById('print-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // Print functionality
+        if (printBtn) {
+            printBtn.addEventListener('click', function() {
+                window.print();
+            });
+        }
+        
+        // Reset functionality
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to reset the entire form? This will clear all data.')) {
+                    // Reset name and division inputs
+                    document.getElementById('input-name').value = '';
+                    document.getElementById('input-division').value = '';
+                    
+                    // Reset period display
+                    document.getElementById('period-display').textContent = '';
+                    
+                    // Reset signature fields
+                    document.getElementById('input-employee-name').value = '';
+                    document.getElementById('input-employee-pos1').value = '';
+                    document.getElementById('input-employee-pos2').value = '';
+                    document.getElementById('input-division-head-name').value = '';
+                    document.getElementById('input-division-head-pos1').value = '';
+                    document.getElementById('input-division-head-pos2').value = '';
+                    document.getElementById('input-approved-name').value = '';
+                    document.getElementById('input-approved-pos1').value = '';
+                    document.getElementById('input-approved-pos2').value = '';
+                    
+                    // Clear table content but keep first row
+                    const tableBody = document.getElementById('accomplishment-table-body');
+                    const rows = tableBody.querySelectorAll('tr');
+                    
+                    // Remove all but the first row
+                    for (let i = 1; i < rows.length; i++) {
+                        rows[i].remove();
+                    }
+                    
+                    // Clear content of first row cells
+                    const firstRowCells = rows[0].querySelectorAll('td');
+                    firstRowCells.forEach(cell => {
+                        cell.textContent = '';
+                    });
+                    
+                    alert('Form has been reset. All data has been cleared.');
+                }
+            });
+        }
+    });
+    </script>    
+</body>
+</html>

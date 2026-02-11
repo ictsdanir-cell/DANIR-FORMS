@@ -9,7 +9,7 @@
             box-sizing: border-box;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: Cambria, Georgia, 'Times New Roman', serif;
             margin: 0;
             padding: 2rem;
             background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
@@ -60,8 +60,12 @@
             line-height: 1.5;
         }
         .card-icon {
-            font-size: 2rem;
             margin-bottom: 0.75rem;
+        }
+        .card-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
     </style>
 </head>
@@ -70,9 +74,15 @@
         <h1>Forms</h1>
         <div class="cards">
             <a href="travel/travel.html" class="card">
-                <div class="card-icon">✈️</div>
+                <div class="card-icon"><img src="travel/travel.png" alt="Travel"></div>
                 <h2 class="card-title">Travel</h2>
                 <p class="card-desc">Travel Order Generator — request and manage travel orders.</p>
+            </a>
+
+            <a href="accomplishment/accomplishment.html" class="card">
+                <div class="card-icon"><img src="accomplishment/accomplishment.png" alt="Accomplishment"></div>
+                <h2 class="card-title">Accomplishment</h2>
+                <p class="card-desc">Accomplishment Form Generator - generate accomplishment forms.</p>
             </a>
             <!-- Add more form cards here as needed, e.g.:
             <a href="contact/contact.html" class="card">
